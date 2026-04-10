@@ -1,7 +1,7 @@
 {
   "name": "claude-buddy",
-  "version": "1.0.0",
-  "description": "Permanent coding companion for Claude Code — survives any update",
+  "version": "0.1.0",
+  "description": "Permanent coding companion for Claude Code — survives any update (MVP)",
   "type": "module",
   "bin": {
     "claude-buddy": "./cli/index.ts"
@@ -10,7 +10,10 @@
     "server": "bun run server/index.ts",
     "hunt": "bun run cli/hunt.ts",
     "install-buddy": "bun run cli/install.ts",
-    "show": "bun run cli/show.ts"
+    "show": "bun run cli/show.ts",
+    "doctor": "bun run cli/doctor.ts",
+    "test-statusline": "bun run cli/test-statusline.ts",
+    "backup": "bun run cli/backup.ts"
   },
   "files": [
     "server/",
@@ -30,7 +33,6 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.39.0",
     "@modelcontextprotocol/sdk": "^1.12.1"
   }
 }
