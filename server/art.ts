@@ -186,12 +186,16 @@ export function renderCompanionCard(
   // Name + rarity
   const rarityLabel = `${shiny}${color}${BOLD}${bones.rarity.toUpperCase()}${NC} ${bones.species}`;
   const starsStr = `${color}${stars}${NC}`;
-  lines.push(`${color}\u2502${NC} ${BOLD}${name}${NC}  ${starsStr}${"".padEnd(2)}${color}\u2502${NC}`);
-  lines.push(`${color}\u2502${NC} ${rarityLabel}${"".padEnd(2)}${color}\u2502${NC}`);
+  const namePad = Math.max(0, W - 2 - 1 - name.length - 2 - stars.length);
+  lines.push(`${color}\u2502${NC} ${BOLD}${name}${NC}  ${starsStr}${" ".repeat(namePad)}${color}\u2502${NC}`);
+  const shinyVisLen = bones.shiny ? 3 : 0; // "✨ " = 2-wide emoji + space
+  const rarityVisLen = shinyVisLen + bones.rarity.toUpperCase().length + 1 + bones.species.length;
+  const rarityPad = Math.max(0, W - 3 - rarityVisLen);
+  lines.push(`${color}\u2502${NC} ${rarityLabel}${" ".repeat(rarityPad)}${color}\u2502${NC}`);
 
   // Eye + Hat info
   const cosmeticLine = `eye: ${bones.eye}  hat: ${bones.hat}`;
-  lines.push(`${color}\u2502${NC} ${DIM}${cosmeticLine}${NC}${"".padEnd(W - cosmeticLine.length - 4)}${color}\u2502${NC}`);
+  lines.push(`${color}\u2502${NC} ${DIM}${cosmeticLine}${NC}${" ".repeat(W - cosmeticLine.length - 3)}${color}\u2502${NC}`);
 
   // Separator
   lines.push(`${color}\u251c${"╌".repeat(W - 2)}\u2524${NC}`);
@@ -205,7 +209,8 @@ export function renderCompanionCard(
     const label = stat.slice(0, 3).padEnd(3);
     const marker = stat === bones.peak ? " \u25b2" : stat === bones.dump ? " \u25bc" : "  ";
     const valStr = String(val).padStart(3);
-    lines.push(`${color}\u2502${NC} ${DIM}${label}${NC} ${bar} ${valStr}${marker} ${color}\u2502${NC}`);
+    const statPad = W - 2 - 1 - 3 - 1 - 10 - 1 - 3 - 2; // internal(38) - " lll bbbbbbbbbb vvv mm"
+    lines.push(`${color}\u2502${NC} ${DIM}${label}${NC} ${bar} ${valStr}${marker}${" ".repeat(statPad)}${color}\u2502${NC}`);
   }
 
   // Speech bubble (if reaction)
@@ -220,7 +225,7 @@ export function renderCompanionCard(
   if (personality) {
     lines.push(`${color}\u251c${"╌".repeat(W - 2)}\u2524${NC}`);
     // Word-wrap personality to fit
-    const maxW = W - 6;
+    const maxW = W - 4;
     const words = personality.split(" ");
     let line = "";
     for (const word of words) {

@@ -22,6 +22,8 @@ const BOLD = "\x1b[1m";
 const DIM = "\x1b[2m";
 const NC = "\x1b[0m";
 
+const IS_WINDOWS = process.platform === "win32";
+
 const CLAUDE_DIR = join(homedir(), ".claude");
 const SETTINGS_FILE = join(CLAUDE_DIR, "settings.json");
 const BUDDY_DIR = join(CLAUDE_DIR, "skills", "buddy");
@@ -55,19 +57,23 @@ function preflight(): boolean {
     pass = false;
   }
 
-  // Check jq (needed for status line + hooks)
-  try {
-    execSync("jq --version", { stdio: "ignore" });
-    ok("jq found");
-  } catch {
-    warn("jq not found — installing...");
+  // Check jq (needed for status line + hooks on non-Windows; Windows uses native PS JSON)
+  if (!IS_WINDOWS) {
     try {
-      execSync("sudo apt-get install -y jq 2>/dev/null || brew install jq 2>/dev/null", { stdio: "ignore" });
-      ok("jq installed");
+      execSync("jq --version", { stdio: "ignore" });
+      ok("jq found");
     } catch {
-      err("Could not install jq. Install manually: apt install jq / brew install jq");
-      pass = false;
+      warn("jq not found — installing...");
+      try {
+        execSync("sudo apt-get install -y jq 2>/dev/null || brew install jq 2>/dev/null", { stdio: "ignore" });
+        ok("jq installed");
+      } catch {
+        err("Could not install jq. Install manually: apt install jq / brew install jq");
+        pass = false;
+      }
     }
+  } else {
+    ok("Windows: using PowerShell native JSON (no jq needed)");
   }
 
   // Check ~/.claude/ exists
@@ -140,11 +146,17 @@ function installSkill() {
 // ─── Step 3: Configure status line (with animation refresh) ─────────────────
 
 function installStatusLine(settings: Record<string, any>) {
-  const statusScript = join(PROJECT_ROOT, "statusline", "buddy-status.sh");
+  let command: string;
+  if (IS_WINDOWS) {
+    const ps1 = join(PROJECT_ROOT, "statusline", "buddy-status.ps1");
+    command = `powershell.exe -NonInteractive -NoProfile -File "${ps1}"`;
+  } else {
+    command = join(PROJECT_ROOT, "statusline", "buddy-status.sh");
+  }
 
   settings.statusLine = {
     type: "command",
-    command: statusScript,
+    command,
     padding: 1,
     refreshInterval: 1,  // 1 second — drives the buddy animation
   };
@@ -155,8 +167,17 @@ function installStatusLine(settings: Record<string, any>) {
 // ─── Step 4: Register hooks ─────────────────────────────────────────────────
 
 function installHooks(settings: Record<string, any>) {
-  const reactHook = join(PROJECT_ROOT, "hooks", "react.sh");
-  const commentHook = join(PROJECT_ROOT, "hooks", "buddy-comment.sh");
+  let reactHook: string;
+  let commentHook: string;
+  if (IS_WINDOWS) {
+    const reactPs1   = join(PROJECT_ROOT, "hooks", "react.ps1");
+    const commentPs1 = join(PROJECT_ROOT, "hooks", "buddy-comment.ps1");
+    reactHook   = `powershell.exe -NonInteractive -NoProfile -File "${reactPs1}"`;
+    commentHook = `powershell.exe -NonInteractive -NoProfile -File "${commentPs1}"`;
+  } else {
+    reactHook   = join(PROJECT_ROOT, "hooks", "react.sh");
+    commentHook = join(PROJECT_ROOT, "hooks", "buddy-comment.sh");
+  }
 
   if (!settings.hooks) settings.hooks = {};
 

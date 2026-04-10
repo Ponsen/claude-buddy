@@ -25,15 +25,23 @@ Based on `$ARGUMENTS`:
 
 ## CRITICAL OUTPUT RULES
 
-The MCP tools return pre-formatted ASCII art with ANSI colors, box-drawing characters, stat bars, and species art. This is the companion's visual identity.
+The MCP tools for `show` and `stats` return ANSI-coded ASCII art. **Do NOT echo that raw output** — ANSI escape codes render as garbage (`[38;2;78;186;101m...`) in the response text area. The visual rendering happens in the **status line** automatically when these tools are called.
 
-**You MUST output the tool result text EXACTLY as returned — character for character, line for line.** Do NOT:
-- Summarize or paraphrase the ASCII art
-- Describe what the companion looks like in prose
-- Add commentary before or after the card
-- Reformat, rephrase, or interpret the output
-- Strip ANSI escape codes
+### For `buddy_show`
+Call the tool (this updates the status line), then output ONE plain-text line:
+`**<Name>** — <rarity> <species> · <personality snippet>`
 
-**Just output the raw text content from the tool result. Nothing else.** The ASCII art IS the response.
+Example: `**Crumpet** — uncommon axolotl · watches code with quiet intensity`
+
+Do NOT print the tool result text. Do NOT add any other commentary.
+
+### For `buddy_stats`
+Call the tool, then output the tool result text with **all ANSI escape codes stripped**. ANSI codes match the pattern `ESC[...m` (e.g. `[38;2;78;186;101m`, `[0m`, `[2m`). Remove every such sequence and output the remaining text verbatim — the box-drawing characters, stat bars (████░░), numbers, and layout are fully readable without color.
+
+### For all other tools
+Output the tool's returned text exactly as-is (these return plain text, no ANSI):
+- `buddy_pet` → `}~(@..@)~{ Name: "reaction"`
+- `buddy_react` → same format
+- `buddy_rename`, `buddy_mute`, `buddy_unmute`, `buddy_set_personality` → their plain confirmation message
 
 If the user mentions the buddy's name in normal conversation, call `buddy_react` with reason "turn" and display the result verbatim.
